@@ -1,6 +1,7 @@
 
 import streamlit as st
 import pandas as pd
+import plotly.express as px
 
 from modules.database import (
     import_leads,
@@ -19,6 +20,29 @@ from modules.database import (
 )
 
 from modules.data_import import read_uploaded_preview
+
+
+# --------------------------------------------------
+# PROFESSIONAL CHART THEME
+# --------------------------------------------------
+CHART_COLORS = ["#22d3ee", "#818cf8", "#34d399", "#fbbf24", "#f472b6", "#60a5fa"]
+
+
+def style_chart(fig, height=360):
+    fig.update_layout(
+        template="plotly_dark",
+        height=height,
+        paper_bgcolor="rgba(0,0,0,0)",
+        plot_bgcolor="rgba(8,22,40,0.18)",
+        font=dict(family="Inter, sans-serif", color="#dbeafe", size=12),
+        margin=dict(l=18, r=18, t=42, b=18),
+        title_font=dict(size=17, color="#f3f7ff"),
+        legend=dict(orientation="h", yanchor="bottom", y=1.02, xanchor="left", x=0),
+        hoverlabel=dict(bgcolor="#10243b", bordercolor="#22d3ee", font=dict(color="#f8fbff")),
+    )
+    fig.update_xaxes(showgrid=False, zeroline=False, linecolor="rgba(148,163,184,.18)")
+    fig.update_yaxes(showgrid=True, gridcolor="rgba(148,163,184,.13)", zeroline=False)
+    return fig
 
 
 # --------------------------------------------------
@@ -67,6 +91,10 @@ p,label,.stMarkdown {color:#c8d7ea;}
 .page-hero:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.18;background-image:linear-gradient(rgba(148,190,255,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(148,190,255,.14) 1px,transparent 1px);background-size:30px 30px;mask-image:linear-gradient(90deg,black,transparent 85%)}
 .hero-content{position:relative;z-index:2}.hero-kicker{font-size:.68rem;font-weight:850;letter-spacing:.16em;color:#a9c1df;display:flex;align-items:center;gap:9px}.hero-live-dot{width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 12px #34d399}.hero-kicker-sep{color:#526d91}.hero-title-row{display:flex;align-items:center;gap:15px;margin-top:12px}.hero-icon{width:53px;height:53px;display:grid;place-items:center;border-radius:15px;font-size:1.8rem;background:linear-gradient(140deg,color-mix(in srgb,var(--hero-a) 25%,#142a47),color-mix(in srgb,var(--hero-b) 28%,#14213a));border:1px solid color-mix(in srgb,var(--hero-a) 48%,transparent);box-shadow:0 0 25px color-mix(in srgb,var(--hero-a) 18%,transparent)}.hero-title{font-size:clamp(1.2rem,2.2vw,1.8rem);line-height:1.15;font-weight:900;letter-spacing:-.04em;color:#f5f9ff}.hero-subtitle{margin-top:5px;font-size:.86rem;color:#a9bfd9}.hero-visual{position:absolute;right:7%;top:50%;width:205px;height:120px;transform:translateY(-50%);opacity:.9}.hero-ring{position:absolute;border:1px solid color-mix(in srgb,var(--hero-a) 38%,transparent);border-radius:50%;transform:rotate(-22deg)}.ring-one{width:170px;height:75px;right:4px;top:18px}.ring-two{width:125px;height:105px;right:26px;top:2px;border-color:color-mix(in srgb,var(--hero-b) 48%,transparent)}.hero-bars{position:absolute;right:34px;bottom:17px;height:65px;display:flex;align-items:end;gap:7px}.hero-bars i{display:block;width:9px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,var(--hero-a),var(--hero-b));box-shadow:0 0 13px color-mix(in srgb,var(--hero-a) 32%,transparent)}.hero-bars i:nth-child(1){height:25%}.hero-bars i:nth-child(2){height:48%}.hero-bars i:nth-child(3){height:36%}.hero-bars i:nth-child(4){height:76%}.hero-bars i:nth-child(5){height:55%}.hero-bars i:nth-child(6){height:95%}.hero-bars i:nth-child(7){height:68%}.hero-spark{position:absolute;right:9px;top:2px;color:var(--hero-a);font-size:1.5rem;text-shadow:0 0 18px var(--hero-a)}.hero-orb{position:absolute;border-radius:50%;filter:blur(20px);opacity:.2;z-index:-1}.hero-orb-one{width:100px;height:100px;background:var(--hero-a);right:18%;top:-55px}.hero-orb-two{width:110px;height:110px;background:var(--hero-b);right:-35px;bottom:-65px}.hero-bottom-line{position:absolute;bottom:0;left:30px;width:90px;height:3px;border-radius:4px;background:linear-gradient(90deg,var(--hero-a),var(--hero-b))}
 @media(max-width:700px){.page-hero{min-height:115px;padding:18px}.hero-visual{right:-65px;opacity:.28}.hero-title{font-size:1.15rem}.hero-subtitle{font-size:.75rem}}
+
+/* Premium chart styling */
+[data-testid="stPlotlyChart"] {background:linear-gradient(145deg,rgba(14,34,58,.62),rgba(8,22,40,.72));border:1px solid rgba(91,157,225,.22);border-radius:18px;padding:10px;box-shadow:0 12px 30px rgba(0,0,0,.16);transition:all .22s ease}
+[data-testid="stPlotlyChart"]:hover {border-color:rgba(34,211,238,.72);box-shadow:0 0 0 1px rgba(34,211,238,.18),0 16px 36px rgba(34,211,238,.10);transform:translateY(-2px)}
 
 /* Sidebar shell */
 section[data-testid="stSidebar"] {
@@ -234,8 +262,8 @@ page = st.session_state.main_navigation
 # --------------------------------------------------
 PAGE_META = {
     "📊 Dashboard": ("DASHBOARD OVERVIEW", "Your lead performance at a glance", "📊", "#22d3ee", "#6366f1"),
-    "📚 Master History": ("DATA HISTORY", "Upload Historical Data", "📚", "#38bdf8", "#8b5cf6"),
-    "📤 Daily Uploads": ("DAILY DATA UPLOAD ", "Bring your latest lead files into one workspace", "📤", "#34d399", "#0891b2"),
+    "📚 Master History": ("MASTER HISTORY", "Explore your complete lead records", "📚", "#38bdf8", "#8b5cf6"),
+    "📤 Daily Uploads": ("DAILY UPLOAD CENTER", "Bring your latest lead files into one workspace", "📤", "#34d399", "#0891b2"),
     "📈 Daily Analysis": ("DAILY ANALYSIS", "Compare today's leads and discover new opportunities", "📈", "#fbbf24", "#ec4899"),
     "🔍 Daily Duplicates": ("DAILY DUPLICATES", "Find repeated contacts across daily uploads", "🔍", "#22d3ee", "#8b5cf6"),
     "🗃️ Lead Database": ("LEAD DATABASE", "Search, review and manage your lead records", "🗃️", "#60a5fa", "#06b6d4"),
@@ -330,18 +358,27 @@ if page == "📊 Dashboard":
         )
 
         st.subheader("Monthly Lead Performance")
-
-        st.bar_chart(
-            filtered_monthly.set_index("month_year")["total_leads"]
+        monthly_fig = px.bar(
+            filtered_monthly, x="month_year", y="total_leads",
+            color_discrete_sequence=["#22d3ee"],
+            labels={"month_year": "Month", "total_leads": "Leads"},
+            title="Lead volume by month", text_auto=True,
         )
+        monthly_fig.update_traces(marker_line_color="#a5f3fc", marker_line_width=0.6,
+                                  marker_cornerradius=7, hovertemplate="%{x}<br><b>%{y:,}</b> leads<extra></extra>")
+        style_chart(monthly_fig, 370)
+        st.plotly_chart(monthly_fig, use_container_width=True, config={"displayModeBar": False})
 
         st.subheader("Facebook vs Instagram")
-
-        st.bar_chart(
-            filtered_monthly.set_index("month_year")[
-                ["facebook_leads", "instagram_leads"]
-            ]
+        platform_fig = px.bar(
+            filtered_monthly, x="month_year", y=["facebook_leads", "instagram_leads"],
+            barmode="group", color_discrete_sequence=["#60a5fa", "#c084fc"],
+            labels={"month_year": "Month", "value": "Leads", "variable": "Platform"},
+            title="Platform performance comparison",
         )
+        platform_fig.update_traces(marker_line_width=0, hovertemplate="%{fullData.name}<br>%{x}<br><b>%{y:,}</b> leads<extra></extra>")
+        style_chart(platform_fig, 370)
+        st.plotly_chart(platform_fig, use_container_width=True, config={"displayModeBar": False})
 
         st.download_button(
             "📥 Download Selected Monthly Report CSV",
@@ -374,9 +411,17 @@ if page == "📊 Dashboard":
             hide_index=True
         )
 
-        st.bar_chart(
-            country_report.set_index("Country")["Total_Leads"]
+        country_plot = country_report.sort_values("Total_Leads", ascending=True).tail(15)
+        country_fig = px.bar(
+            country_plot, x="Total_Leads", y="Country", orientation="h",
+            color="Total_Leads", color_continuous_scale=["#164e63", "#0ea5e9", "#818cf8", "#c084fc"],
+            labels={"Total_Leads": "Leads", "Country": "Country"},
+            title="Top countries by lead volume", text_auto=True,
         )
+        country_fig.update_layout(coloraxis_showscale=False)
+        country_fig.update_traces(marker_line_width=0, hovertemplate="%{y}<br><b>%{x:,}</b> leads<extra></extra>")
+        style_chart(country_fig, max(360, 30 * len(country_plot) + 100))
+        st.plotly_chart(country_fig, use_container_width=True, config={"displayModeBar": False})
 
         st.download_button(
             "📥 Download Country Report CSV",
@@ -718,7 +763,17 @@ if page == "📈 Daily Analysis":
     if not daily_trend.empty:
         st.subheader("Daily Lead Trend")
         st.dataframe(daily_trend, width="stretch", hide_index=True)
-        st.bar_chart(daily_trend.set_index("day")["total_leads"])
+        trend_fig = px.area(
+            daily_trend, x="day", y="total_leads",
+            color_discrete_sequence=["#22d3ee"],
+            labels={"day": "Upload date", "total_leads": "Leads"},
+            title="Daily upload trend",
+        )
+        trend_fig.update_traces(line=dict(color="#22d3ee", width=3),
+                                fillcolor="rgba(34,211,238,.16)",
+                                hovertemplate="%{x}<br><b>%{y:,}</b> leads<extra></extra>")
+        style_chart(trend_fig, 370)
+        st.plotly_chart(trend_fig, use_container_width=True, config={"displayModeBar": False})
     elif daily_all.empty:
         st.info("No daily uploads available yet.")
 
