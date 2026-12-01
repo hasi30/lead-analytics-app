@@ -234,7 +234,7 @@ page = st.session_state.main_navigation
 # --------------------------------------------------
 PAGE_META = {
     "📊 Dashboard": ("DASHBOARD OVERVIEW", "Your lead performance at a glance", "📊", "#22d3ee", "#6366f1"),
-    "📚 Master History": ("MASTER HISTORY", "Explore your complete lead records", "📚", "#38bdf8", "#8b5cf6"),
+    "📚 Master History": ("MASTER HISTORY", "Upload Historical Data", "📚", "#38bdf8", "#8b5cf6"),
     "📤 Daily Uploads": ("DAILY UPLOAD CENTER", "Bring your latest lead files into one workspace", "📤", "#34d399", "#0891b2"),
     "📈 Daily Analysis": ("DAILY ANALYSIS", "Compare today's leads and discover new opportunities", "📈", "#fbbf24", "#ec4899"),
     "🔍 Daily Duplicates": ("DAILY DUPLICATES", "Find repeated contacts across daily uploads", "🔍", "#22d3ee", "#8b5cf6"),
