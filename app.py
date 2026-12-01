@@ -2,6 +2,7 @@
 import streamlit as st
 import pandas as pd
 import plotly.express as px
+import pycountry
 
 from modules.database import (
     import_leads,
@@ -373,11 +374,22 @@ if page == "📊 Dashboard":
         platform_fig = px.bar(
             filtered_monthly, x="month_year", y=["facebook_leads", "instagram_leads"],
             barmode="group", color_discrete_sequence=["#60a5fa", "#c084fc"],
-            labels={"month_year": "Month", "value": "Leads", "variable": ""},
+            labels={"month_year": "Month", "value": "Leads", "variable": "Platform"},
             title="Platform performance comparison",
         )
         platform_fig.update_traces(marker_line_width=0, hovertemplate="%{fullData.name}<br>%{x}<br><b>%{y:,}</b> leads<extra></extra>")
         style_chart(platform_fig, 370)
+        # Move platform legend to the right side of the chart
+        platform_fig.update_layout(
+            legend=dict(
+                orientation="v", yanchor="middle", y=0.5,
+                xanchor="left", x=1.02,
+                bgcolor="rgba(0,0,0,0)",
+                font=dict(color="#dbeafe", size=12),
+            ),
+            margin=dict(l=18, r=155, t=55, b=35),
+            title=dict(text="Platform performance comparison", x=0.02, xanchor="left"),
+        )
         st.plotly_chart(platform_fig, use_container_width=True, config={"displayModeBar": False})
 
         st.download_button(
@@ -400,6 +412,37 @@ if page == "📊 Dashboard":
     st.header("🌍 Country-wise Lead Analysis")
 
     country_report, city_report = get_location_report()
+
+    # Keep genuine country names only; discard email IDs, blanks and invalid labels.
+    if not country_report.empty and {"Country", "Total_Leads"}.issubset(country_report.columns):
+        country_aliases = {
+            "usa": "United States",
+            "us": "United States",
+            "uk": "United Kingdom",
+            "uae": "United Arab Emirates",
+            "south korea": "Korea, Republic of",
+            "north korea": "Korea, Democratic People's Republic of",
+        }
+
+        def clean_country_name(value):
+            raw = str(value).strip()
+            if not raw or "@" in raw or any(ch.isdigit() for ch in raw):
+                return None
+            alias = country_aliases.get(raw.casefold())
+            if alias:
+                return alias
+            try:
+                return pycountry.countries.lookup(raw).name
+            except LookupError:
+                return None
+
+        country_report = country_report.copy()
+        country_report["Country"] = country_report["Country"].apply(clean_country_name)
+        country_report = country_report.dropna(subset=["Country"])
+        if not country_report.empty:
+            country_report["Total_Leads"] = pd.to_numeric(country_report["Total_Leads"], errors="coerce").fillna(0)
+            country_report = country_report.groupby("Country", as_index=False)["Total_Leads"].sum()
+            country_report = country_report.sort_values("Total_Leads", ascending=False)
 
     if not country_report.empty:
 
