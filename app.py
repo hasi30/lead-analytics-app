@@ -373,7 +373,7 @@ if page == "📊 Dashboard":
         platform_fig = px.bar(
             filtered_monthly, x="month_year", y=["facebook_leads", "instagram_leads"],
             barmode="group", color_discrete_sequence=["#60a5fa", "#c084fc"],
-            labels={"month_year": "Month", "value": "Leads", "variable": "Platform"},
+            labels={"month_year": "Month", "value": "Leads", "variable": ""},
             title="Platform performance comparison",
         )
         platform_fig.update_traces(marker_line_width=0, hovertemplate="%{fullData.name}<br>%{x}<br><b>%{y:,}</b> leads<extra></extra>")
