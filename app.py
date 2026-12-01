@@ -55,11 +55,18 @@ html, body, [class*="css"] {font-family:Inter,sans-serif;}
  color:var(--text);
 }
 [data-testid="stHeader"] {background:rgba(5,14,27,.78);}
-.main .block-container {max-width:1540px;padding-top:1.5rem;padding-bottom:3rem;}
+.main .block-container {max-width:1540px;padding-top:.65rem;padding-bottom:3rem;}
 h1,h2,h3,h4 {color:#f5f8ff!important;letter-spacing:-.035em;}
 h1 {font-weight:900!important;}
 p,label,.stMarkdown {color:#c8d7ea;}
 [data-testid="stCaptionContainer"] {color:var(--muted)!important;}
+
+
+/* Full-width page identity banner */
+.page-hero{position:relative;isolation:isolate;overflow:hidden;display:flex;align-items:center;justify-content:space-between;min-height:132px;margin:0 0 24px;padding:22px 30px;border-radius:20px;border:1px solid color-mix(in srgb,var(--hero-a) 38%,transparent);background:radial-gradient(ellipse at 8% 0%,color-mix(in srgb,var(--hero-a) 22%,transparent),transparent 45%),radial-gradient(ellipse at 90% 100%,color-mix(in srgb,var(--hero-b) 24%,transparent),transparent 42%),linear-gradient(110deg,rgba(14,34,59,.98),rgba(10,22,43,.96));box-shadow:0 14px 38px rgba(0,0,0,.22),inset 0 1px 0 rgba(255,255,255,.05)}
+.page-hero:before{content:"";position:absolute;inset:0;z-index:-1;opacity:.18;background-image:linear-gradient(rgba(148,190,255,.14) 1px,transparent 1px),linear-gradient(90deg,rgba(148,190,255,.14) 1px,transparent 1px);background-size:30px 30px;mask-image:linear-gradient(90deg,black,transparent 85%)}
+.hero-content{position:relative;z-index:2}.hero-kicker{font-size:.68rem;font-weight:850;letter-spacing:.16em;color:#a9c1df;display:flex;align-items:center;gap:9px}.hero-live-dot{width:7px;height:7px;border-radius:50%;background:#34d399;box-shadow:0 0 12px #34d399}.hero-kicker-sep{color:#526d91}.hero-title-row{display:flex;align-items:center;gap:15px;margin-top:12px}.hero-icon{width:53px;height:53px;display:grid;place-items:center;border-radius:15px;font-size:1.8rem;background:linear-gradient(140deg,color-mix(in srgb,var(--hero-a) 25%,#142a47),color-mix(in srgb,var(--hero-b) 28%,#14213a));border:1px solid color-mix(in srgb,var(--hero-a) 48%,transparent);box-shadow:0 0 25px color-mix(in srgb,var(--hero-a) 18%,transparent)}.hero-title{font-size:clamp(1.2rem,2.2vw,1.8rem);line-height:1.15;font-weight:900;letter-spacing:-.04em;color:#f5f9ff}.hero-subtitle{margin-top:5px;font-size:.86rem;color:#a9bfd9}.hero-visual{position:absolute;right:7%;top:50%;width:205px;height:120px;transform:translateY(-50%);opacity:.9}.hero-ring{position:absolute;border:1px solid color-mix(in srgb,var(--hero-a) 38%,transparent);border-radius:50%;transform:rotate(-22deg)}.ring-one{width:170px;height:75px;right:4px;top:18px}.ring-two{width:125px;height:105px;right:26px;top:2px;border-color:color-mix(in srgb,var(--hero-b) 48%,transparent)}.hero-bars{position:absolute;right:34px;bottom:17px;height:65px;display:flex;align-items:end;gap:7px}.hero-bars i{display:block;width:9px;border-radius:6px 6px 2px 2px;background:linear-gradient(180deg,var(--hero-a),var(--hero-b));box-shadow:0 0 13px color-mix(in srgb,var(--hero-a) 32%,transparent)}.hero-bars i:nth-child(1){height:25%}.hero-bars i:nth-child(2){height:48%}.hero-bars i:nth-child(3){height:36%}.hero-bars i:nth-child(4){height:76%}.hero-bars i:nth-child(5){height:55%}.hero-bars i:nth-child(6){height:95%}.hero-bars i:nth-child(7){height:68%}.hero-spark{position:absolute;right:9px;top:2px;color:var(--hero-a);font-size:1.5rem;text-shadow:0 0 18px var(--hero-a)}.hero-orb{position:absolute;border-radius:50%;filter:blur(20px);opacity:.2;z-index:-1}.hero-orb-one{width:100px;height:100px;background:var(--hero-a);right:18%;top:-55px}.hero-orb-two{width:110px;height:110px;background:var(--hero-b);right:-35px;bottom:-65px}.hero-bottom-line{position:absolute;bottom:0;left:30px;width:90px;height:3px;border-radius:4px;background:linear-gradient(90deg,var(--hero-a),var(--hero-b))}
+@media(max-width:700px){.page-hero{min-height:115px;padding:18px}.hero-visual{right:-65px;opacity:.28}.hero-title{font-size:1.15rem}.hero-subtitle{font-size:.75rem}}
 
 /* Sidebar shell */
 section[data-testid="stSidebar"] {
@@ -221,6 +228,36 @@ with st.sidebar:
     )
 
 page = st.session_state.main_navigation
+
+# --------------------------------------------------
+# DYNAMIC PAGE HERO BANNER
+# --------------------------------------------------
+PAGE_META = {
+    "📊 Dashboard": ("DASHBOARD OVERVIEW", "Your lead performance at a glance", "📊", "#22d3ee", "#6366f1"),
+    "📚 Master History": ("MASTER HISTORY", "Explore your complete lead records", "📚", "#38bdf8", "#8b5cf6"),
+    "📤 Daily Uploads": ("DAILY UPLOAD CENTER", "Bring your latest lead files into one workspace", "📤", "#34d399", "#0891b2"),
+    "📈 Daily Analysis": ("DAILY ANALYSIS", "Compare today's leads and discover new opportunities", "📈", "#fbbf24", "#ec4899"),
+    "🔍 Daily Duplicates": ("DAILY DUPLICATES", "Find repeated contacts across daily uploads", "🔍", "#22d3ee", "#8b5cf6"),
+    "🗃️ Lead Database": ("LEAD DATABASE", "Search, review and manage your lead records", "🗃️", "#60a5fa", "#06b6d4"),
+    "🧠 Duplicate Intelligence": ("DUPLICATE INTELLIGENCE", "Understand contact overlap and repeat patterns", "🧠", "#c084fc", "#ec4899"),
+    "📁 Import History": ("IMPORT HISTORY", "Review your previous data imports", "📁", "#38bdf8", "#6366f1"),
+    "💾 Backup & Restore": ("BACKUP & RESTORE", "Protect and restore your lead database", "💾", "#34d399", "#3b82f6"),
+    "🧹 Clear Test Data": ("CLEAR TEST DATA", "Manage temporary testing records", "🧹", "#fbbf24", "#f97316"),
+}
+hero_title, hero_subtitle, hero_icon, hero_c1, hero_c2 = PAGE_META.get(
+    page, ("LEAD ANALYTICS WORKSPACE", "Turn lead data into clear decisions", "✦", "#22d3ee", "#8b5cf6")
+)
+st.markdown(f"""
+<div class="page-hero" style="--hero-a:{hero_c1};--hero-b:{hero_c2};">
+  <div class="hero-orb hero-orb-one"></div><div class="hero-orb hero-orb-two"></div>
+  <div class="hero-content">
+    <div class="hero-kicker"><span class="hero-live-dot"></span> LEAD ANALYTICS <span class="hero-kicker-sep">/</span> DATA GROWTH WORKSPACE</div>
+    <div class="hero-title-row"><div class="hero-icon">{hero_icon}</div><div><div class="hero-title">{hero_title}</div><div class="hero-subtitle">{hero_subtitle}</div></div></div>
+  </div>
+  <div class="hero-visual" aria-hidden="true"><div class="hero-ring ring-one"></div><div class="hero-ring ring-two"></div><div class="hero-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><div class="hero-spark">✦</div></div>
+  <div class="hero-bottom-line"></div>
+</div>
+""", unsafe_allow_html=True)
 
 
 if page == "📊 Dashboard":
